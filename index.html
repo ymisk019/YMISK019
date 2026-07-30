@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Turbo Clash 2D — كرة سيارات</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0c1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turbo Clash">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== شاشة التحميل ===================== -->
+<div id="screen-loading" class="screen active">
+  <div class="loading-wrap">
+    <div class="logo-mark">
+      <span class="logo-car">🚗</span><span class="logo-ball">⚽</span>
+    </div>
+    <h1 class="logo-title">TURBO<span>CLASH</span></h1>
+    <div class="progress-track"><div class="progress-fill" id="loadingBar"></div></div>
+    <div class="loading-tip" id="loadingTip">جاري تجهيز الملعب...</div>
+  </div>
+</div>
+
+<!-- ===================== تسجيل الدخول ===================== -->
+<div id="screen-login" class="screen">
+  <div class="panel auth-panel">
+    <h1 class="brand">TURBO<span>CLASH</span></h1>
+    <p class="sub">ملف لاعب محلي — لا حاجة لبريد إلكتروني</p>
+    <div class="field">
+      <label>اسم اللاعب</label>
+      <input type="text" id="loginName" maxlength="16" placeholder="مثال: النمر الأزرق">
+    </div>
+    <button class="btn btn-primary" id="btnLogin">دخول / إنشاء ملف</button>
+    <p class="hint">سيتم حفظ تقدمك (المستوى، العملات، السيارات) على هذا الجهاز فقط.</p>
+  </div>
+</div>
+
+<!-- ===================== القائمة الرئيسية ===================== -->
+<div id="screen-menu" class="screen">
+  <div class="topbar">
+    <div class="player-badge">
+      <div class="avatar" id="menuAvatar">🚗</div>
+      <div class="player-meta">
+        <div class="player-name" id="menuPlayerName">لاعب</div>
+        <div class="xp-row">
+          <div class="xp-track"><div class="xp-fill" id="menuXpFill"></div></div>
+          <span id="menuLevel">Lv.1</span>
+        </div>
+      </div>
+    </div>
+    <div class="coins-badge">🪙 <span id="menuCoins">0</span></div>
+  </div>
+
+  <div class="menu-grid">
+    <h1 class="brand small">TURBO<span>CLASH</span></h1>
+    <button class="menu-btn primary" data-mode="training">🎯 تدريب</button>
+    <button class="menu-btn" data-mode="ai">🤖 ضد الذكاء الاصطناعي</button>
+    <button class="menu-btn" data-mode="local2p">👥 1 ضد 1 (نفس الجهاز)</button>
+    <button class="menu-btn" data-go="online-menu">🌐 أونلاين</button>
+    <button class="menu-btn" data-go="carselect">🚘 السيارة والملعب</button>
+    <button class="menu-btn" data-go="shop">🛒 المتجر</button>
+    <button class="menu-btn" data-go="profile">👤 الملف الشخصي</button>
+    <button class="menu-btn" data-go="settings">⚙️ الإعدادات</button>
+  </div>
+</div>
+
+<!-- ===================== قائمة الأونلاين ===================== -->
+<div id="screen-online-menu" class="screen">
+  <div class="panel">
+    <button class="back-btn" data-go="menu">→ رجوع</button>
+    <h2>اللعب أونلاين</h2>
+    <div class="field">
+      <label>الوضع</label>
+      <select id="onlineModeSelect">
+        <option value="1v1">1 ضد 1</option>
+        <option value="2v2">2 ضد 2</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" id="btnCreateRoom">➕ إنشاء غرفة</button>
+    <div class="divider">أو</div>
+    <div class="field">
+      <label>رمز الغرفة</label>
+      <input type="text" id="joinCodeInput" maxlength="5" placeholder="XXXXX" style="text-transform:uppercase">
+    </div>
+    <button class="btn btn-secondary" id="btnJoinRoom">🔑 انضمام برمز</button>
+    <div id="onlineStatus" class="online-status"></div>
+  </div>
+</div>
+
+<!-- غرفة الانتظار -->
+<div id="screen-lobby" class="screen">
+  <div class="panel">
+    <h2>غرفة الانتظار</h2>
+    <div class="room-code-display">رمز الغرفة: <span id="lobbyCode">-----</span></div>
+    <div id="lobbyPlayers" class="lobby-players"></div>
+    <div id="lobbyMsg" class="hint">بانتظار لاعبين آخرين...</div>
+    <button class="btn btn-secondary" id="btnLeaveLobby">مغادرة</button>
+  </div>
+</div>
+
+<!-- ===================== اختيار السيارة/الملعب ===================== -->
+<div id="screen-carselect" class="screen">
+  <button class="back-btn" data-go="menu">→ رجوع</button>
+  <h2 class="section-title">اختر سيارتك</h2>
+  <div class="car-preview-wrap">
+    <canvas id="carPreviewCanvas" width="260" height="150"></canvas>
+  </div>
+  <div class="carousel" id="carCarousel"></div>
+  <div class="color-row" id="colorRow"></div>
+
+  <h2 class="section-title">اختر الملعب</h2>
+  <div class="arena-row" id="arenaRow"></div>
+
+  <button class="btn btn-primary confirm-btn" data-go="menu">✔ تأكيد</button>
+</div>
+
+<!-- ===================== المتجر ===================== -->
+<div id="screen-shop" class="screen">
+  <button class="back-btn" data-go="menu">→ رجوع</button>
+  <h2 class="section-title">المتجر</h2>
+  <div class="coins-badge shop-coins">🪙 <span id="shopCoins">0</span></div>
+  <div class="shop-grid" id="shopGrid"></div>
+</div>
+
+<!-- ===================== الملف الشخصي ===================== -->
+<div id="screen-profile" class="screen">
+  <button class="back-btn" data-go="menu">→ رجوع</button>
+  <div class="panel">
+    <h2 id="profileName">لاعب</h2>
+    <div class="stat-grid">
+      <div class="stat-box"><span id="statLevel">1</span><label>المستوى</label></div>
+      <div class="stat-box"><span id="statGoals">0</span><label>الأهداف</label></div>
+      <div class="stat-box"><span id="statWins">0</span><label>الانتصارات</label></div>
+      <div class="stat-box"><span id="statMatches">0</span><label>المباريات</label></div>
+    </div>
+    <h3>المهام اليومية</h3>
+    <div id="dailyMissions" class="missions-list"></div>
+    <h3>الإنجازات</h3>
+    <div id="achievementsList" class="achievements-list"></div>
+  </div>
+</div>
+
+<!-- ===================== الإعدادات ===================== -->
+<div id="screen-settings" class="screen">
+  <button class="back-btn" data-go="menu">→ رجوع</button>
+  <div class="panel">
+    <h2>الإعدادات</h2>
+    <div class="field row">
+      <label>الموسيقى</label>
+      <input type="range" id="volMusic" min="0" max="100" value="60">
+    </div>
+    <div class="field row">
+      <label>المؤثرات الصوتية</label>
+      <input type="range" id="volSfx" min="0" max="100" value="80">
+    </div>
+    <div class="field row">
+      <label>اهتزاز الكاميرا</label>
+      <input type="checkbox" id="toggleShake" checked>
+    </div>
+    <div class="field row">
+      <label>حساسية العصا (لمس)</label>
+      <input type="range" id="joySensitivity" min="50" max="150" value="100">
+    </div>
+    <button class="btn btn-danger" id="btnResetProgress">إعادة تعيين التقدم</button>
+  </div>
+</div>
+
+<!-- ===================== شاشة اللعب ===================== -->
+<div id="screen-game" class="screen">
+  <div class="hud">
+    <div class="hud-score">
+      <span id="hudScoreBlue">0</span>
+      <span class="hud-vs">—</span>
+      <span id="hudScoreOrange">0</span>
+    </div>
+    <div class="hud-timer" id="hudTimer">3:00</div>
+    <button class="hud-pause" id="btnPause">⏸</button>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="goalBanner" class="goal-banner">GOAL!</div>
+
+  <!-- تحكم الجوال -->
+  <div class="mobile-controls">
+    <div class="joystick-zone" id="joystickZone">
+      <div class="joystick-base">
+        <div class="joystick-stick" id="joystickStick"></div>
+      </div>
+    </div>
+    <div class="action-buttons">
+      <button class="action-btn drift-btn" id="btnDrift">🌀</button>
+      <button class="action-btn boost-btn" id="btnBoost">⚡</button>
+      <button class="action-btn jump-btn" id="btnJump">⬆</button>
+    </div>
+  </div>
+</div>
+
+<!-- قائمة الإيقاف المؤقت -->
+<div id="overlay-pause" class="overlay">
+  <div class="panel">
+    <h2>إيقاف مؤقت</h2>
+    <button class="btn btn-primary" id="btnResume">▶ استئناف</button>
+    <button class="btn btn-secondary" id="btnRestartMatch">إعادة المباراة</button>
+    <button class="btn btn-danger" id="btnQuitMatch">مغادرة إلى القائمة</button>
+  </div>
+</div>
+
+<!-- شاشة النتائج -->
+<div id="overlay-results" class="overlay">
+  <div class="panel results-panel">
+    <h2 id="resultsTitle">نهاية المباراة</h2>
+    <div class="results-score">
+      <span id="resScoreBlue">0</span>
+      <span class="hud-vs">—</span>
+      <span id="resScoreOrange">0</span>
+    </div>
+    <div class="results-rewards" id="resultsRewards"></div>
+    <button class="btn btn-primary" id="btnRematch">🔁 إعادة المباراة</button>
+    <button class="btn btn-secondary" id="btnBackToMenu">القائمة الرئيسية</button>
+  </div>
+</div>
+
+<canvas id="fxCanvas" class="fx-canvas"></canvas>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

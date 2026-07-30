@@ -1,0 +1,314 @@
+/* =========================================================
+   Turbo Clash 2D — هوية بصرية:
+   خلفية ليلية زرقاء داكنة + نيون سماوي (فريق أزرق) وبرتقالي (فريق orange)
+   + بنفسجي كهوية للواجهة + أخضر ليموني لل XP/Boost
+   عناوين مائلة "سرعة" بحواف مشطوفة (clip-path) كعنصر توقيع مميز
+   ========================================================= */
+
+:root{
+  --bg-deep:#0a0c1a;
+  --bg-panel:#12162c;
+  --bg-panel-2:#1a2040;
+  --line: rgba(255,255,255,0.08);
+  --blue: #4fc3f7;
+  --blue-glow: rgba(79,195,247,0.55);
+  --orange: #ff7043;
+  --orange-glow: rgba(255,112,67,0.55);
+  --violet: #8a6bff;
+  --violet-2: #5a3fd0;
+  --lime: #c6ff4b;
+  --text: #eef1ff;
+  --text-dim: #97a0c3;
+  --danger:#ff5470;
+  --radius: 14px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Tahoma", "Cairo", sans-serif;
+}
+
+*{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; user-select:none; }
+html,body{
+  margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+  background: radial-gradient(ellipse at 50% -10%, #1c2454 0%, var(--bg-deep) 55%);
+  color: var(--text);
+  font-family: var(--font);
+  touch-action:none;
+}
+
+/* ---------- عناصر عامة ---------- */
+.screen{
+  position:fixed; inset:0; display:none; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:24px; overflow-y:auto;
+}
+.screen.active{ display:flex; }
+
+.brand{
+  font-size: 46px; font-weight: 900; letter-spacing: 2px;
+  font-style: italic; transform: skewX(-6deg);
+  margin: 0 0 6px; text-transform: uppercase;
+  text-shadow: 0 0 18px var(--blue-glow);
+}
+.brand span{ color: var(--orange); text-shadow: 0 0 18px var(--orange-glow); }
+.brand.small{ font-size:28px; margin-bottom:18px; }
+
+.panel{
+  background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  width: min(420px, 92vw);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  position:relative;
+}
+
+.btn{
+  display:block; width:100%; padding:14px 18px; margin-top:12px;
+  border:none; border-radius:10px; font-size:16px; font-weight:800;
+  cursor:pointer; letter-spacing:0.5px; transition: transform .12s ease, filter .12s ease;
+  clip-path: polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+.btn:active{ transform: scale(0.97); }
+.btn-primary{ background: linear-gradient(90deg,var(--blue),var(--violet)); color:#04101f; }
+.btn-secondary{ background: rgba(255,255,255,0.08); color:var(--text); border:1px solid var(--line); }
+.btn-danger{ background: linear-gradient(90deg,var(--danger),#c23a55); color:#fff; }
+.btn:hover{ filter: brightness(1.1); }
+
+.field{ margin: 14px 0; text-align:right; }
+.field label{ display:block; font-size:13px; color:var(--text-dim); margin-bottom:6px; }
+.field input[type=text], .field select{
+  width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line);
+  background: rgba(0,0,0,0.3); color:var(--text); font-size:16px;
+}
+.field.row{ display:flex; align-items:center; justify-content:space-between; }
+.field.row label{ margin:0; }
+.field input[type=range]{ width:60%; accent-color: var(--blue); }
+.hint{ font-size:12px; color:var(--text-dim); margin-top:10px; line-height:1.6; text-align:right; }
+.sub{ color:var(--text-dim); text-align:right; margin-top:-8px; }
+.divider{ text-align:center; color:var(--text-dim); margin:16px 0; font-size:12px; }
+.back-btn{
+  position:absolute; top:16px; right:16px; background:rgba(255,255,255,0.08);
+  border:1px solid var(--line); color:var(--text); padding:8px 14px; border-radius:8px;
+  cursor:pointer; font-weight:700; z-index:5;
+}
+.section-title{
+  font-size:18px; font-weight:800; margin: 18px 0 10px; letter-spacing:1px;
+  border-right: 4px solid var(--violet); padding-right:10px;
+}
+
+/* ---------- شاشة التحميل ---------- */
+.loading-wrap{ text-align:center; }
+.logo-mark{ font-size:54px; margin-bottom:6px; filter: drop-shadow(0 0 14px var(--blue-glow)); }
+.logo-ball{ display:inline-block; animation: spin 1.4s linear infinite; margin-right:6px; }
+@keyframes spin{ to{ transform: rotate(360deg); } }
+.logo-title{
+  font-size:40px; font-weight:900; letter-spacing:3px; font-style:italic; transform:skewX(-6deg);
+  text-transform:uppercase; margin:0 0 22px;
+  text-shadow: 0 0 20px var(--blue-glow);
+}
+.logo-title span{ color: var(--orange); text-shadow: 0 0 20px var(--orange-glow); }
+.progress-track{
+  width: min(320px,80vw); height:8px; border-radius:8px; background: rgba(255,255,255,0.08);
+  overflow:hidden; margin: 0 auto;
+}
+.progress-fill{ height:100%; width:0%; background: linear-gradient(90deg,var(--blue),var(--lime)); transition: width .2s ease; }
+.loading-tip{ margin-top:14px; color:var(--text-dim); font-size:13px; }
+
+/* ---------- القائمة الرئيسية ---------- */
+.topbar{
+  position:absolute; top:0; left:0; right:0; display:flex; justify-content:space-between;
+  align-items:center; padding: 16px 20px;
+}
+.player-badge{ display:flex; align-items:center; gap:10px; }
+.avatar{
+  width:46px; height:46px; border-radius:50%; background: radial-gradient(circle at 30% 30%, var(--blue), var(--violet-2));
+  display:flex; align-items:center; justify-content:center; font-size:22px; border:2px solid rgba(255,255,255,0.2);
+}
+.player-meta{ text-align:right; }
+.player-name{ font-weight:800; font-size:14px; }
+.xp-row{ display:flex; align-items:center; gap:6px; }
+.xp-track{ width:90px; height:6px; border-radius:6px; background:rgba(255,255,255,0.1); overflow:hidden; }
+.xp-fill{ height:100%; background: linear-gradient(90deg,var(--lime),var(--blue)); width:0%; }
+.xp-row span{ font-size:11px; color:var(--text-dim); }
+.coins-badge{
+  background: rgba(255,255,255,0.08); border:1px solid var(--line); padding:8px 14px; border-radius:20px;
+  font-weight:800; font-size:14px;
+}
+.shop-coins{ position:absolute; top:16px; left:16px; }
+
+.menu-grid{
+  width:min(380px,90vw); display:flex; flex-direction:column; gap:10px; margin-top:40px;
+}
+.menu-btn{
+  padding:16px; border:1px solid var(--line); border-radius:12px; background: rgba(255,255,255,0.05);
+  color:var(--text); font-size:16px; font-weight:700; cursor:pointer; text-align:right;
+  transition: transform .12s ease, background .12s ease;
+  clip-path: polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);
+}
+.menu-btn:active{ transform: scale(0.97); }
+.menu-btn.primary{ background: linear-gradient(90deg, var(--blue), var(--violet)); color:#04101f; font-weight:900; }
+
+/* ---------- أونلاين / لوبي ---------- */
+.online-status{ margin-top:14px; text-align:center; color:var(--lime); font-weight:700; min-height:20px; }
+.room-code-display{
+  text-align:center; font-size:28px; font-weight:900; letter-spacing:6px; margin: 16px 0;
+  color: var(--lime); text-shadow: 0 0 12px rgba(198,255,75,0.5);
+}
+.lobby-players{ display:flex; flex-direction:column; gap:8px; margin:14px 0; }
+.lobby-player-row{
+  display:flex; justify-content:space-between; padding:10px 14px; border-radius:8px;
+  background:rgba(255,255,255,0.05); border:1px solid var(--line);
+}
+
+/* ---------- اختيار السيارة والملعب ---------- */
+#screen-carselect{ padding-top:60px; }
+.car-preview-wrap{
+  background: radial-gradient(ellipse at center, rgba(255,255,255,0.06), transparent 70%);
+  border-radius: var(--radius); padding: 10px;
+}
+.carousel{ display:flex; gap:10px; overflow-x:auto; width:min(600px,94vw); padding:10px 4px; }
+.car-chip{
+  flex:0 0 auto; width:78px; height:60px; border-radius:10px; background:rgba(255,255,255,0.06);
+  border:2px solid transparent; display:flex; align-items:center; justify-content:center;
+  font-size:22px; cursor:pointer; position:relative;
+}
+.car-chip.selected{ border-color: var(--blue); box-shadow: 0 0 14px var(--blue-glow); }
+.car-chip.locked{ opacity:0.4; }
+.car-chip .lock-badge{ position:absolute; bottom:2px; left:2px; font-size:10px; }
+.color-row{ display:flex; gap:8px; margin:12px 0; flex-wrap:wrap; justify-content:center; width:min(600px,94vw); }
+.color-dot{ width:30px; height:30px; border-radius:50%; cursor:pointer; border:3px solid transparent; }
+.color-dot.selected{ border-color:#fff; }
+.arena-row{ display:flex; gap:10px; overflow-x:auto; width:min(600px,94vw); padding:6px 4px 16px; }
+.arena-chip{
+  flex:0 0 auto; width:120px; height:70px; border-radius:10px; cursor:pointer; position:relative;
+  border:2px solid transparent; display:flex; align-items:flex-end; padding:6px; font-size:12px; font-weight:800;
+  background-size:cover; background-position:center; overflow:hidden;
+}
+.arena-chip.selected{ border-color: var(--lime); }
+.arena-chip span{ background:rgba(0,0,0,0.5); padding:2px 6px; border-radius:4px; }
+.confirm-btn{ width:min(300px,90vw); margin-top:10px; margin-bottom:20px; }
+
+/* ---------- المتجر ---------- */
+#screen-shop{ padding-top:70px; align-items:stretch; }
+.shop-grid{
+  display:grid; grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); gap:12px;
+  width:min(760px,94vw); margin: 10px auto 30px;
+}
+.shop-item{
+  background: rgba(255,255,255,0.05); border:1px solid var(--line); border-radius:12px;
+  padding:12px; text-align:center;
+}
+.shop-item .icon{ font-size:30px; }
+.shop-item .name{ font-weight:800; font-size:13px; margin:6px 0; }
+.shop-item .price{ color: var(--lime); font-weight:800; font-size:13px; margin-bottom:8px; }
+.shop-item button{
+  width:100%; padding:8px; border-radius:8px; border:none; font-weight:800; cursor:pointer;
+  background: linear-gradient(90deg,var(--blue),var(--violet)); color:#04101f;
+}
+.shop-item button:disabled{ background:#2a2f4a; color:var(--text-dim); cursor:default; }
+.shop-item button.owned{ background: rgba(198,255,75,0.15); color: var(--lime); }
+
+/* ---------- الملف الشخصي ---------- */
+.stat-grid{ display:grid; grid-template-columns: repeat(4,1fr); gap:8px; margin:16px 0; }
+.stat-box{ background:rgba(255,255,255,0.05); border-radius:10px; padding:10px 4px; text-align:center; }
+.stat-box span{ display:block; font-size:20px; font-weight:900; color:var(--blue); }
+.stat-box label{ font-size:10px; color:var(--text-dim); }
+.missions-list, .achievements-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+.mission-item, .achievement-item{
+  display:flex; justify-content:space-between; align-items:center; padding:10px 12px;
+  background:rgba(255,255,255,0.05); border-radius:8px; font-size:13px;
+}
+.mission-item .m-progress{ font-size:11px; color:var(--text-dim); }
+.mission-item.done{ opacity:0.6; text-decoration: line-through; }
+.achievement-item.unlocked{ border:1px solid var(--lime); }
+
+/* ---------- شاشة اللعب ---------- */
+#screen-game{ padding:0; }
+#gameCanvas{ position:absolute; inset:0; width:100%; height:100%; display:block; background:#000; touch-action:none; }
+.fx-canvas{ position:fixed; inset:0; pointer-events:none; z-index:50; display:none; }
+
+.hud{
+  position:absolute; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between;
+  align-items:flex-start; padding: 10px 16px; pointer-events:none;
+}
+.hud-score{
+  background: rgba(10,12,26,0.7); border:1px solid var(--line); border-radius:10px;
+  padding: 8px 16px; font-size:22px; font-weight:900; display:flex; gap:10px; align-items:center;
+  backdrop-filter: blur(4px);
+}
+#hudScoreBlue{ color: var(--blue); }
+#hudScoreOrange{ color: var(--orange); }
+.hud-vs{ color:var(--text-dim); font-size:14px; }
+.hud-timer{
+  background: rgba(10,12,26,0.7); border:1px solid var(--line); border-radius:10px;
+  padding: 8px 16px; font-weight:900; font-size:18px; align-self:flex-start;
+}
+.hud-pause{
+  background: rgba(10,12,26,0.7); border:1px solid var(--line); color:var(--text); font-size:18px;
+  border-radius:10px; padding:6px 12px; cursor:pointer; pointer-events:all;
+}
+
+.goal-banner{
+  position:absolute; top:40%; left:50%; transform: translate(-50%,-50%) scale(0.5); z-index:20;
+  font-size:60px; font-weight:900; font-style:italic; letter-spacing:4px;
+  color:#fff; text-shadow: 0 0 30px var(--lime), 0 0 60px var(--orange);
+  opacity:0; pointer-events:none;
+}
+.goal-banner.show{ animation: goalPop 1.4s ease forwards; }
+@keyframes goalPop{
+  0%{ opacity:0; transform: translate(-50%,-50%) scale(0.3) rotate(-8deg); }
+  20%{ opacity:1; transform: translate(-50%,-50%) scale(1.15) rotate(2deg); }
+  30%{ transform: translate(-50%,-50%) scale(1) rotate(0deg); }
+  80%{ opacity:1; }
+  100%{ opacity:0; transform: translate(-50%,-50%) scale(1) translateY(-20px); }
+}
+
+/* ---------- تحكم الجوال ---------- */
+.mobile-controls{
+  position:absolute; inset:0; z-index:15; pointer-events:none; display:none;
+}
+.mobile-controls.enabled{ display:block; }
+.joystick-zone{
+  position:absolute; left:20px; bottom:20px; width:130px; height:130px; pointer-events:all;
+}
+.joystick-base{
+  width:100%; height:100%; border-radius:50%; background: rgba(255,255,255,0.08);
+  border:2px solid rgba(255,255,255,0.2); position:relative;
+}
+.joystick-stick{
+  width:56px; height:56px; border-radius:50%; background: rgba(79,195,247,0.5);
+  border:2px solid var(--blue); position:absolute; top:50%; left:50%;
+  transform: translate(-50%,-50%); box-shadow: 0 0 16px var(--blue-glow);
+}
+.action-buttons{
+  position:absolute; right:16px; bottom:20px; display:flex; flex-direction:column; gap:12px;
+  pointer-events:all; align-items:center;
+}
+.action-btn{
+  width:64px; height:64px; border-radius:50%; border:2px solid rgba(255,255,255,0.25);
+  font-size:24px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.jump-btn{ background: rgba(198,255,75,0.25); border-color: var(--lime); }
+.boost-btn{ background: rgba(255,112,67,0.25); border-color: var(--orange); }
+.drift-btn{ background: rgba(138,107,255,0.25); border-color: var(--violet); }
+.action-btn.active{ filter: brightness(1.6); transform: scale(0.92); }
+
+/* ---------- طبقات فوقية (إيقاف/نتائج) ---------- */
+.overlay{
+  position:fixed; inset:0; z-index:30; display:none; align-items:center; justify-content:center;
+  background: rgba(5,6,14,0.75); backdrop-filter: blur(3px);
+}
+.overlay.show{ display:flex; }
+.results-panel{ text-align:center; }
+.results-score{ font-size:44px; font-weight:900; margin:16px 0; }
+#resScoreBlue{ color:var(--blue); } #resScoreOrange{ color:var(--orange); }
+.results-rewards{ display:flex; justify-content:center; gap:16px; margin-bottom:10px; font-weight:700; color:var(--lime); }
+
+/* ---------- استجابة الشاشات الصغيرة ---------- */
+@media (max-width: 480px){
+  .brand{ font-size:34px; }
+  .logo-title{ font-size:30px; }
+  .panel{ padding:20px 16px; }
+}
+
+@media (hover:hover){
+  .menu-btn:hover{ background: rgba(255,255,255,0.1); }
+}
